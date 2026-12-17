@@ -1,0 +1,19 @@
+# Environnement et cache Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Artefacts générés par Spark
+spark-warehouse/
+metastore_db/
+derby.log
+checkpoints/
+*.crc
+
+# Gros fichiers de test (reproductibles via scripts/generate_data.py)
+data/generated/*
+!data/generated/.gitkeep
+
+# Notebooks
+.ipynb_checkpoints/
