@@ -1,0 +1,70 @@
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+[Stage 0:>                                                          (0 + 2) / 2][Stage 0:=============================>                             (1 + 1) / 2]                                                                                [Stage 3:>                                                          (0 + 2) / 2][Stage 3:=============================>                             (1 + 1) / 2]                                                                                [Stage 6:>                                                          (0 + 2) / 2][Stage 6:=============================>                             (1 + 1) / 2]                                                                                [Stage 9:>                                                          (0 + 2) / 2][Stage 9:=============================>                             (1 + 1) / 2]                                                                                [Stage 12:>                                                         (0 + 2) / 2][Stage 12:=============================>                            (1 + 1) / 2][Stage 13:>                                                         (0 + 2) / 2]                                                                                [Stage 19:>                                                         (0 + 2) / 2][Stage 19:=============================>                            (1 + 1) / 2]                                                                                [Stage 26:>                                                         (0 + 2) / 2][Stage 26:=============================>                            (1 + 1) / 2]                                                                                [Stage 33:>                                                         (0 + 2) / 2][Stage 33:=============================>                            (1 + 1) / 2]                                                                                [Stage 36:>                                                         (0 + 2) / 2][Stage 36:=============================>                            (1 + 1) / 2]                                                                                [Stage 39:>                                                         (0 + 2) / 2][Stage 39:=============================>                            (1 + 1) / 2]                                                                                [Stage 46:>                                                         (0 + 2) / 2][Stage 46:=============================>                            (1 + 1) / 2]                                                                                [Stage 53:>                                                         (0 + 2) / 2][Stage 53:=============================>                            (1 + 1) / 2]                                                                                [Stage 60:>                                                         (0 + 2) / 2][Stage 60:=============================>                            (1 + 1) / 2]                                                                                [Stage 63:>                                                         (0 + 2) / 2][Stage 63:=============================>                            (1 + 1) / 2]                                                                                [Stage 66:>                                                         (0 + 2) / 2][Stage 66:=============================>                            (1 + 1) / 2]                                                                                [Stage 73:>                                                         (0 + 2) / 2][Stage 73:=============================>                            (1 + 1) / 2]                                                                                [Stage 80:>                                                         (0 + 2) / 2][Stage 80:=============================>                            (1 + 1) / 2]                                                                                Niveau par défaut de cache() : Disk Memory Deserialized 1x Replicated
+
+--- Plan avec cache posé (avant toute action) ---
+== Physical Plan ==
+AdaptiveSparkPlan (9)
++- HashAggregate (8)
+   +- Exchange (7)
+      +- HashAggregate (6)
+         +- InMemoryTableScan (1)
+               +- InMemoryRelation (2)
+                     +- * Project (5)
+                        +- * Filter (4)
+                           +- Scan csv  (3)
+
+
+(1) InMemoryTableScan
+Output [2]: [produit#0, quantite#8]
+Arguments: [produit#0, quantite#8]
+
+(2) InMemoryRelation
+Arguments: [produit#0, region#1, quantite#8], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@6ef9dad2,StorageLevel(disk, memory, deserialized, 1 replicas),*(1) Project [produit#0, region#1, cast(quantite#2 as int) AS quantite#8]
++- *(1) Filter ((CASE WHEN (isnull(produit#0) OR (trim(produit#0, None) = )) THEN false WHEN isnull(cast(quantite#2 as int)) THEN false WHEN (cast(quantite#2 as int) < 0) THEN false WHEN isnull(cast(gettimestamp(date#3, yyyy-MM-dd, TimestampType, Some(Africa/Casablanca), false) as date)) THEN false ELSE true END AND (gettimestamp(date#3, yyyy-MM-dd, TimestampType, Some(Africa/Casablanca), false) >= 2024-01-01 00:00:00)) AND (gettimestamp(date#3, yyyy-MM-dd, TimestampType, Some(Africa/Casablanca), false) < 2025-01-01 00:00:00))
+   +- FileScan csv [produit#0,region#1,quantite#2,date#3] Batched: false, DataFilters: [CASE WHEN (isnull(produit#0) OR (trim(produit#0, None) = )) THEN false WHEN isnull(cast(quantite..., Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/home/divin/spark-chapitre3/data/generated/ventes_gros.csv], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<produit:string,region:string,quantite:string,date:string>
+,None)
+
+(3) Scan csv 
+Output [4]: [produit#0, region#1, quantite#2, date#3]
+Batched: false
+Location: InMemoryFileIndex [file:/home/divin/spark-chapitre3/data/generated/ventes_gros.csv]
+ReadSchema: struct<produit:string,region:string,quantite:string,date:string>
+
+(4) Filter [codegen id : 1]
+Input [4]: [produit#0, region#1, quantite#2, date#3]
+Condition : ((CASE WHEN (isnull(produit#0) OR (trim(produit#0, None) = )) THEN false WHEN isnull(cast(quantite#2 as int)) THEN false WHEN (cast(quantite#2 as int) < 0) THEN false WHEN isnull(cast(gettimestamp(date#3, yyyy-MM-dd, TimestampType, Some(Africa/Casablanca), false) as date)) THEN false ELSE true END AND (gettimestamp(date#3, yyyy-MM-dd, TimestampType, Some(Africa/Casablanca), false) >= 2024-01-01 00:00:00)) AND (gettimestamp(date#3, yyyy-MM-dd, TimestampType, Some(Africa/Casablanca), false) < 2025-01-01 00:00:00))
+
+(5) Project [codegen id : 1]
+Output [3]: [produit#0, region#1, cast(quantite#2 as int) AS quantite#8]
+Input [4]: [produit#0, region#1, quantite#2, date#3]
+
+(6) HashAggregate
+Input [2]: [produit#0, quantite#8]
+Keys [1]: [produit#0]
+Functions [1]: [partial_sum(quantite#8)]
+Aggregate Attributes [1]: [sum#99L]
+Results [2]: [produit#0, sum#100L]
+
+(7) Exchange
+Input [2]: [produit#0, sum#100L]
+Arguments: hashpartitioning(produit#0, 200), ENSURE_REQUIREMENTS, [plan_id=22]
+
+(8) HashAggregate
+Input [2]: [produit#0, sum#100L]
+Keys [1]: [produit#0]
+Functions [1]: [sum(quantite#8)]
+Aggregate Attributes [1]: [sum(quantite#8)#50L]
+Results [2]: [produit#0, sum(quantite#8)#50L AS sum(quantite)#51L]
+
+(9) AdaptiveSparkPlan
+Output [2]: [produit#0, sum(quantite)#51L]
+Arguments: isFinalPlan=false
+
+
+
+data/generated/ventes_gros.csv | local[2] | 3 répétitions | médianes en secondes
+niveau            action 1  action 2   total
+aucun                11.50     12.50   24.00
+MEMORY_ONLY          12.07      0.31   12.38
+MEMORY_AND_DISK      12.60      0.34   12.94
+DISK_ONLY            11.03      0.24   11.27
