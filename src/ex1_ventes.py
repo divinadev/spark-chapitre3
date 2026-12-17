@@ -33,8 +33,7 @@ def filtrer_2024(valides: DataFrame) -> DataFrame:
 
 def total_par_produit(ventes: DataFrame) -> DataFrame:
     return (ventes.groupBy("produit")
-            .agg(F.sum("quantite").alias("quantite_totale"))
-            .orderBy(F.desc("quantite_totale")))
+            .agg(F.sum("quantite").alias("quantite_totale")))
 
 
 def main(chemin: str = "data/raw/ventes.csv") -> None:

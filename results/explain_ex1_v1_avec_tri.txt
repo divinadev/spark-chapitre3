@@ -1,0 +1,107 @@
+26/12/17 22:05:02 WARN Utils: Your hostname, DIVINA resolves to a loopback address: 127.0.1.1; using 10.255.255.254 instead (on interface lo)
+26/12/17 22:05:02 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/17 22:05:02 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+
+===== explain(True) : plans logiques + physique =====
+== Parsed Logical Plan ==
+'Sort ['quantite_totale DESC NULLS LAST], true
++- Aggregate [produit#0], [produit#0, sum(quantite#8) AS quantite_totale#34L]
+   +- Filter ((date#14 >= cast(2024-01-01 as date)) AND (date#14 < cast(2025-01-01 as date)))
+      +- Project [produit#0, region#1, quantite#8, date#14]
+         +- Filter isnull(motif_rejet#19)
+            +- Project [produit#0, region#1, quantite#8, date#14, CASE WHEN (isnull(produit#0) OR (trim(produit#0, None) = )) THEN produit manquant WHEN isnull(quantite#8) THEN quantite non numerique ou manquante WHEN (quantite#8 < 0) THEN quantite negative WHEN isnull(date#14) THEN date invalide END AS motif_rejet#19]
+               +- Project [produit#0, region#1, quantite#8, to_date(date#3, Some(yyyy-MM-dd), Some(Africa/Casablanca), false) AS date#14]
+                  +- Project [produit#0, region#1, cast(quantite#2 as int) AS quantite#8, date#3]
+                     +- Relation [produit#0,region#1,quantite#2,date#3] csv
+
+== Analyzed Logical Plan ==
+produit: string, quantite_totale: bigint
+Sort [quantite_totale#34L DESC NULLS LAST], true
++- Aggregate [produit#0], [produit#0, sum(quantite#8) AS quantite_totale#34L]
+   +- Filter ((date#14 >= cast(2024-01-01 as date)) AND (date#14 < cast(2025-01-01 as date)))
+      +- Project [produit#0, region#1, quantite#8, date#14]
+         +- Filter isnull(motif_rejet#19)
+            +- Project [produit#0, region#1, quantite#8, date#14, CASE WHEN (isnull(produit#0) OR (trim(produit#0, None) = )) THEN produit manquant WHEN isnull(quantite#8) THEN quantite non numerique ou manquante WHEN (quantite#8 < 0) THEN quantite negative WHEN isnull(date#14) THEN date invalide END AS motif_rejet#19]
+               +- Project [produit#0, region#1, quantite#8, to_date(date#3, Some(yyyy-MM-dd), Some(Africa/Casablanca), false) AS date#14]
+                  +- Project [produit#0, region#1, cast(quantite#2 as int) AS quantite#8, date#3]
+                     +- Relation [produit#0,region#1,quantite#2,date#3] csv
+
+== Optimized Logical Plan ==
+Sort [quantite_totale#34L DESC NULLS LAST], true
++- Aggregate [produit#0], [produit#0, sum(quantite#8) AS quantite_totale#34L]
+   +- Project [produit#0, cast(quantite#2 as int) AS quantite#8]
+      +- Filter (CASE WHEN (isnull(produit#0) OR (trim(produit#0, None) = )) THEN false WHEN isnull(cast(quantite#2 as int)) THEN false WHEN (cast(quantite#2 as int) < 0) THEN false WHEN isnull(cast(gettimestamp(date#3, yyyy-MM-dd, TimestampType, Some(Africa/Casablanca), false) as date)) THEN false ELSE true END AND ((gettimestamp(date#3, yyyy-MM-dd, TimestampType, Some(Africa/Casablanca), false) >= 2024-01-01 00:00:00) AND (gettimestamp(date#3, yyyy-MM-dd, TimestampType, Some(Africa/Casablanca), false) < 2025-01-01 00:00:00)))
+         +- Relation [produit#0,region#1,quantite#2,date#3] csv
+
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- Sort [quantite_totale#34L DESC NULLS LAST], true, 0
+   +- Exchange rangepartitioning(quantite_totale#34L DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=22]
+      +- HashAggregate(keys=[produit#0], functions=[sum(quantite#8)], output=[produit#0, quantite_totale#34L])
+         +- Exchange hashpartitioning(produit#0, 200), ENSURE_REQUIREMENTS, [plan_id=19]
+            +- HashAggregate(keys=[produit#0], functions=[partial_sum(quantite#8)], output=[produit#0, sum#38L])
+               +- Project [produit#0, cast(quantite#2 as int) AS quantite#8]
+                  +- Filter ((CASE WHEN (isnull(produit#0) OR (trim(produit#0, None) = )) THEN false WHEN isnull(cast(quantite#2 as int)) THEN false WHEN (cast(quantite#2 as int) < 0) THEN false WHEN isnull(cast(gettimestamp(date#3, yyyy-MM-dd, TimestampType, Some(Africa/Casablanca), false) as date)) THEN false ELSE true END AND (gettimestamp(date#3, yyyy-MM-dd, TimestampType, Some(Africa/Casablanca), false) >= 2024-01-01 00:00:00)) AND (gettimestamp(date#3, yyyy-MM-dd, TimestampType, Some(Africa/Casablanca), false) < 2025-01-01 00:00:00))
+                     +- FileScan csv [produit#0,quantite#2,date#3] Batched: false, DataFilters: [CASE WHEN (isnull(produit#0) OR (trim(produit#0, None) = )) THEN false WHEN isnull(cast(quantite..., Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/home/divin/spark-chapitre3/data/raw/ventes.csv], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<produit:string,quantite:string,date:string>
+
+
+===== explain('formatted') : plan physique lisible =====
+== Physical Plan ==
+AdaptiveSparkPlan (9)
++- Sort (8)
+   +- Exchange (7)
+      +- HashAggregate (6)
+         +- Exchange (5)
+            +- HashAggregate (4)
+               +- Project (3)
+                  +- Filter (2)
+                     +- Scan csv  (1)
+
+
+(1) Scan csv 
+Output [3]: [produit#0, quantite#2, date#3]
+Batched: false
+Location: InMemoryFileIndex [file:/home/divin/spark-chapitre3/data/raw/ventes.csv]
+ReadSchema: struct<produit:string,quantite:string,date:string>
+
+(2) Filter
+Input [3]: [produit#0, quantite#2, date#3]
+Condition : ((CASE WHEN (isnull(produit#0) OR (trim(produit#0, None) = )) THEN false WHEN isnull(cast(quantite#2 as int)) THEN false WHEN (cast(quantite#2 as int) < 0) THEN false WHEN isnull(cast(gettimestamp(date#3, yyyy-MM-dd, TimestampType, Some(Africa/Casablanca), false) as date)) THEN false ELSE true END AND (gettimestamp(date#3, yyyy-MM-dd, TimestampType, Some(Africa/Casablanca), false) >= 2024-01-01 00:00:00)) AND (gettimestamp(date#3, yyyy-MM-dd, TimestampType, Some(Africa/Casablanca), false) < 2025-01-01 00:00:00))
+
+(3) Project
+Output [2]: [produit#0, cast(quantite#2 as int) AS quantite#8]
+Input [3]: [produit#0, quantite#2, date#3]
+
+(4) HashAggregate
+Input [2]: [produit#0, quantite#8]
+Keys [1]: [produit#0]
+Functions [1]: [partial_sum(quantite#8)]
+Aggregate Attributes [1]: [sum#37L]
+Results [2]: [produit#0, sum#38L]
+
+(5) Exchange
+Input [2]: [produit#0, sum#38L]
+Arguments: hashpartitioning(produit#0, 200), ENSURE_REQUIREMENTS, [plan_id=19]
+
+(6) HashAggregate
+Input [2]: [produit#0, sum#38L]
+Keys [1]: [produit#0]
+Functions [1]: [sum(quantite#8)]
+Aggregate Attributes [1]: [sum(quantite#8)#33L]
+Results [2]: [produit#0, sum(quantite#8)#33L AS quantite_totale#34L]
+
+(7) Exchange
+Input [2]: [produit#0, quantite_totale#34L]
+Arguments: rangepartitioning(quantite_totale#34L DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=22]
+
+(8) Sort
+Input [2]: [produit#0, quantite_totale#34L]
+Arguments: [quantite_totale#34L DESC NULLS LAST], true, 0
+
+(9) AdaptiveSparkPlan
+Output [2]: [produit#0, quantite_totale#34L]
+Arguments: isFinalPlan=false
+
+
