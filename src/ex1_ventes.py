@@ -41,7 +41,7 @@ def main(chemin: str = "data/raw/ventes.csv") -> None:
     diag = typer_et_valider(charger_brut(spark, chemin))
     valides = diag.filter(F.col("motif_rejet").isNull()).drop("motif_rejet")
     resultat = total_par_produit(filtrer_2024(valides))
-    resultat.show()
+    resultat.orderBy(F.desc("quantite_totale"), "produit").show()
     spark.stop()
 
 
