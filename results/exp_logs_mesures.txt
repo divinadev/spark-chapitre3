@@ -1,0 +1,11 @@
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+Vérification des résultats contre la vérité terrain :
+  reduceByKey     correct = True
+  groupByKey      correct = True
+  sortBy+collect  correct = True
+  takeOrdered     correct = True
+data/generated/logs_gros.txt | local[2] | 3 répétitions | secondes
+reduceByKey       3.52   4.08   3.21 | médiane = 3.52
+groupByKey        3.42   3.37   3.27 | médiane = 3.37
+sortBy+collect    4.63   5.16   4.66 | médiane = 4.66
+takeOrdered       3.42   3.39   6.26 | médiane = 3.42
