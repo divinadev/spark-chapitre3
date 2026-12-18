@@ -1,0 +1,16 @@
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+--- 1. lineage initial ---
+(4) PythonRDD[6] at RDD at PythonRDD.scala:53 []
+ |  MapPartitionsRDD[5] at mapPartitions at PythonRDD.scala:160 []
+ |  ShuffledRDD[4] at partitionBy at NativeMethodAccessorImpl.java:0 []
+ +-(4) PairwiseRDD[3] at reduceByKey at /home/divin/spark-chapitre3/experiments/exp_checkpoint.py:10 []
+    |  PythonRDD[2] at reduceByKey at /home/divin/spark-chapitre3/experiments/exp_checkpoint.py:10 []
+    |  data/generated/logs_gros.txt MapPartitionsRDD[1] at textFile at NativeMethodAccessorImpl.java:0 []
+    |  data/generated/logs_gros.txt HadoopRDD[0] at textFile at NativeMethodAccessorImpl.java:0 []
+Avant action -> isCheckpointed : False
+--- 2. après cache() + checkpoint() + action ---
+(4) PythonRDD[6] at RDD at PythonRDD.scala:53 [Memory Serialized 1x Replicated]
+ |       CachedPartitions: 4; MemorySize: 391.0 B; DiskSize: 0.0 B
+ |  ReliableCheckpointRDD[8] at count at /home/divin/spark-chapitre3/experiments/exp_checkpoint.py:19 [Memory Serialized 1x Replicated]
+isCheckpointed : True
+fichier        : file:/home/divin/spark-chapitre3/checkpoints/e1d84637-1071-47c9-8139-ff7937b24bbf/rdd-6
