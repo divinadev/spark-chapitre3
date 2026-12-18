@@ -1,0 +1,10 @@
+2024-01-12 10:15:32 ERROR: DiskFull on node-1
+2024-01-12 10:15:40 INFO: JobStarted
+2024-01-12 10:16:02 ERROR: Timeout while connecting
+2024-01-12 10:16:10 WARN: SlowQuery
+2024-01-12 10:17:45 ERROR: DiskFull on node-2
+2024-01-12 10:18:00 ERROR: NullPointer in module A
+2024-01-12 10:18:30 INFO: no ERROR found in last check
+2024-01-12 11:02:11 ERROR: Timeout while connecting
+2024-01-12 11:30:59 ERROR: DiskFull on node-1
+2024-01-12 11:45:00 INFO: JobFinished
