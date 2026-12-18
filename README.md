@@ -117,7 +117,7 @@ flowchart LR
         D["reduceByKey (fusion)<br/>+ clés de tri"]
     end
     subgraph S2["Stage 2"]
-        E["sortBy (tri par plages)"] --> F["collect vers le driver"]
+        E["sortBy (tri par plages)"] --> F["collect (driver)"]
     end
     C -- "shuffle 1" --> D
     D -- "shuffle 2" --> E
